@@ -1,0 +1,12 @@
+{
+  "mcpServers": {
+    "demo": { "command": "python3", "args": ["examples/demo_server.py"] },
+    "github": {
+      "command": "npx",
+      "args": ["@modelcontextprotocol/server-github"],
+      "env": { "GITHUB_PERSONAL_ACCESS_TOKEN": "<your-token>" }
+    },
+    "files": { "command": "node /opt/servers/files/index.js" },
+    "search": { "url": "htps://example.com/mcp", "comand": "x" }
+  }
+}
