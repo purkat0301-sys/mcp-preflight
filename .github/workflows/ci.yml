@@ -22,3 +22,9 @@ jobs:
         run: |
           printf '{"mcpServers":{"demo":{"command":"python","args":["examples/demo_server.py"]}}}' > /tmp/ok.json
           mcp-preflight --config /tmp/ok.json --only --probe
+      - name: demo HTTP and SSE probe works
+        run: |
+          python examples/demo_http_server.py --port 8765 &
+          sleep 2
+          printf '{"mcpServers":{"remote":{"url":"http://127.0.0.1:8765/mcp"},"old":{"type":"sse","url":"http://127.0.0.1:8765/sse"}}}' > /tmp/http.json
+          mcp-preflight --config /tmp/http.json --only --probe

@@ -9,6 +9,8 @@ import threading
 import time
 from dataclasses import dataclass, field
 
+from . import __version__
+
 PROTOCOL_VERSION = "2025-06-18"
 
 
@@ -22,6 +24,7 @@ class ProbeResult:
     tools: list[str] = field(default_factory=list)
     error: str = ""
     stderr_tail: str = ""
+    transport: str = "stdio"
 
 
 def _reader(stream, q):
@@ -77,7 +80,7 @@ def probe_stdio(command: str, args: list[str], env: dict | None = None, cwd: str
     try:
         send({"jsonrpc": "2.0", "id": 1, "method": "initialize", "params": {
             "protocolVersion": PROTOCOL_VERSION, "capabilities": {},
-            "clientInfo": {"name": "mcp-preflight", "version": "0.1.0"}}})
+            "clientInfo": {"name": "mcp-preflight", "version": __version__}}})
         init = wait_for(1)
         info = init.get("serverInfo", {})
         res.server_name, res.server_version = info.get("name", ""), info.get("version", "")

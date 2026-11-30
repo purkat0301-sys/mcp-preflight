@@ -40,6 +40,8 @@ Most broken setups come down to a handful of mistakes:
 - 🧪 **Static checks**: missing command or url, command not on PATH, spaces in command, bad `args` / `env` types, missing `cwd`, unknown keys (catches typos like `comand`), invalid or plain-http URLs
 - 🔐 **Secret hygiene**: placeholders left in `env`, literal tokens in `env` or `Authorization` headers (values are never printed)
 - 🚀 **Live probe** (`--probe`): starts each stdio server, sends `initialize` and `tools/list`, reports startup time, server name and tool count; shows the last stderr line when it crashes, and detects non-JSON on stdout and timeouts
+- 🌐 **Remote servers too**: `--probe` connects to Streamable HTTP and older HTTP+SSE servers (picked from `type`, a `/sse` URL, or a fallback to SSE when POST answers 404/405), follows the session id, and accepts JSON or event-stream replies
+- 🔑 **Auth header checks**: `${VAR}` / `${env:VAR}` in `headers`, plus Codex `http_headers`, `env_http_headers` and `bearer_token_env_var`, are expanded as a client would. A 401/403 says why: no Authorization header configured, header variable not set in this shell, or token rejected, plus the auth scheme the server asks for. Static checks flag an empty or placeholder Authorization value and one without a scheme such as `Bearer`
 - 🔁 **Cross-client diff**: the same server name configured differently in two clients
 - 🤖 **`--json`** output and exit code `1` on errors, for scripts and CI
 - 🪶 Pure Python standard library (plus `tomli` on Python 3.10)
@@ -62,7 +64,7 @@ flowchart LR
     B --> C[per-server static checks]
     B --> D[cross-client comparison]
     C --> E{--probe?}
-    E -- yes --> F[spawn server<br/>initialize → initialized → tools/list]
+    E -- yes --> F[spawn stdio server or connect over HTTP / SSE<br/>initialize → initialized → tools/list]
     E -- no --> G[report]
     F --> G[report: text or JSON, exit code]
 ```
@@ -100,19 +102,20 @@ The official [MCP Inspector](https://github.com/modelcontextprotocol/inspector) 
 
 **Will it print my API keys?** No. It only says that a value looks like a placeholder or a literal secret.
 
-**Does it change my config files?** No, it is read-only in v0.1. A `--fix` mode for trailing commas and `npx -y` is on the roadmap.
+**Does it change my config files?** No, it is read-only. A `--fix` mode for trailing commas and `npx -y` is on the roadmap.
 
-**What about HTTP / SSE servers?** v0.1 checks their URL statically. A live HTTP probe is planned for week 1.
+**What about HTTP / SSE servers?** Since v0.2, `--probe` connects to them, runs the same handshake and explains 401/403 answers without printing header values. It was tried against servers built with the official MCP Python SDK (version 2.3.0, `streamable-http` and `sse` transports) and the demo in `examples/demo_http_server.py`. OAuth login flows are not performed: a server that needs an OAuth sign-in is reported as `HTTP 401` with the scheme it asks for.
 
 ## Limitations
 
 - Project-scoped servers stored inside `~/.claude.json` (`projects.<path>.mcpServers`) are not read yet.
+- `--probe` against a remote server sends real requests to that URL with your configured headers; without `--probe` nothing is contacted.
 - Windows paths are supported in discovery but CI runs on Linux only.
 - Not published on PyPI yet; install from GitHub.
 
 ## Roadmap
 
-See [ROADMAP.md](ROADMAP.md): HTTP probe, `--fix`, per-project Claude Code servers, Windows and macOS CI.
+See [ROADMAP.md](ROADMAP.md): `--fix`, per-project Claude Code servers, Windows and macOS CI.
 
 ## Related tools
 
