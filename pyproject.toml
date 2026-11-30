@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "mcp-preflight"
-version = "0.1.0"
+version = "0.2.0"
 description = "Find and fix broken MCP server configs across Claude Desktop, Claude Code, Cursor, VS Code, Windsurf, Gemini CLI and Codex, then live-probe each server."
 readme = "README.md"
 license = { file = "LICENSE" }

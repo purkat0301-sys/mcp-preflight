@@ -108,8 +108,21 @@ def check_server(s: Server) -> list[Issue]:
     headers = sp.get("headers", {})
     if isinstance(headers, dict):
         for k, v in headers.items():
-            if isinstance(v, str) and k.lower() == "authorization" and not re.search(r"\$\{", v) and len(v) > 20:
-                add("warn", "Authorization header holds a literal token; reference an environment variable instead")
+            if not isinstance(v, str):
+                add("error", f"header {k} must be a string (got {type(v).__name__})")
+                continue
+            if k.lower() == "authorization":
+                if not re.search(r"\$\{", v) and len(v) > 20:
+                    add("warn", "Authorization header holds a literal token; reference an environment variable instead")
+                m = re.match(r"^\s*([A-Za-z][A-Za-z0-9_-]*)(?:\s+(.*))?$", v)
+                credential = (m.group(2) or "").strip() if m else ""
+                if PLACEHOLDER.match(v.strip()) or (m and m.group(1).lower() == "bearer"
+                                                     and (PLACEHOLDER.match(credential) or credential.lower() == "token")):
+                    add("error", "Authorization header is empty or still a placeholder")
+                elif not m or not credential:
+                    add("warn", "Authorization header has no scheme; most servers expect 'Bearer <token>'")
+    elif headers is not None:
+        add("error", "'headers' must be an object of Name: value")
     return out
 
 
